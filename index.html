@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>품질인증그룹 담당자 역량평가 시스템</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;800&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --bg:#000000;--surface:#0D1117;--surface2:#0F172A;--surface3:#1A202C;
+    --border:#1E2A3A;--text:#ededed;--muted:#a1adbc;--dim:#bfc1c9;
+    --blue:#0EA5E9;--green:#10B981;--amber:#F59E0B;--purple:#8B5CF6;
+    --red:#EF4444;--orange:#F97316;--yellow:#EAB308;
+  }
+  body{background:var(--bg);font-family:'Noto Sans KR',sans-serif;color:var(--text);min-height:100vh;padding-bottom:80px;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* HEADER */
+  #header{
+    background:linear-gradient(135deg,#000000,#000000);
+    border-bottom:1px solid var(--border);
+    padding:28px 32px 4px;
+    position:sticky;top:0;z-index:100;
+  }
+  #header-inner{max-width:960px;margin:0 auto;}
+  #header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;margin-bottom:20px;}
+  .header-label{font-size:11px;letter-spacing:3px;color:var(--blue);font-weight:600;margin-bottom:6px;}
+  .header-title{font-size:24px;font-weight:800;letter-spacing:-0.5px;}
+  .header-sub{margin-top:6px;font-size:13px;color:var(--muted);}
+  .progress-box{text-align:right;}
+  .progress-label{font-size:11px;color:var(--dim);margin-bottom:4px;}
+  .progress-num{font-size:26px;font-weight:800;color:var(--blue);}
+  .progress-num span{font-size:14px;color:var(--dim);font-weight:400;}
+  .progress-bar-wrap{width:120px;height:5px;background:var(--border);border-radius:99px;margin-top:6px;margin-left:auto;}
+  .progress-bar-fill{height:100%;background:var(--blue);border-radius:99px;transition:width .4s;}
+  .tabs{display:flex;gap:8px;padding-bottom:0;}
+  .tab-btn{
+    padding:8px 18px;border-radius:8px 8px 0 0;border:1px solid var(--border);
+    background:transparent;color:var(--muted);font-size:13px;font-weight:400;
+    transition:all .15s;border-bottom:none;
+  }
+  .tab-btn.active{border-color:var(--blue);background:#0EA5E920;color:var(--blue);font-weight:600;}
+
+  /* MAIN */
+  #main{max-width:960px;margin:0 auto;padding:28px 16px 0;}
+
+  /* LEGEND */
+  #legend{
+    margin-bottom:20px;background:var(--surface);border-radius:12px;
+    border:1px solid var(--border);overflow:hidden;
+  }
+  .legend-header{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:12px 16px;cursor:pointer;
+  }
+  .legend-header span{font-size:13px;font-weight:600;color:#94A3B8;}
+  .legend-header small{font-size:12px;color:var(--dim);}
+  .legend-body{display:flex;gap:8px;padding:0 16px 14px;flex-wrap:wrap;}
+  .legend-item{
+    display:flex;align-items:center;gap:8px;padding:6px 12px;
+    border-radius:8px;background:var(--surface2);flex:1 1 160px;
+  }
+  .legend-score{
+    width:24px;height:24px;border-radius:6px;display:flex;align-items:center;
+    justify-content:center;font-weight:700;font-size:13px;color:#fff;flex-shrink:0;
+  }
+  .legend-info .lname{font-size:12px;font-weight:600;}
+  .legend-info .ldesc{font-size:11px;color:var(--muted);}
+
+  /* CATEGORY */
+  .cat-block{
+    margin-bottom:24px;border-radius:16px;
+    border:1px solid var(--border);overflow:hidden;
+    background:var(--surface);
+  }
+  .cat-header{
+    display:flex;align-items:center;gap:12px;padding:16px 20px;
+    cursor:pointer;border-bottom:1px solid var(--border);
+    transition:background .15s;
+  }
+  .cat-header:hover{background:#ffffff05;}
+  .cat-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+  .cat-title{font-size:16px;font-weight:700;letter-spacing:-0.3px;}
+  .cat-progress-text{font-size:12px;color:var(--dim);margin-left:auto;margin-right:8px;}
+  .cat-bar-wrap{width:80px;height:5px;background:var(--border);border-radius:99px;overflow:hidden;}
+  .cat-bar-fill{height:100%;border-radius:99px;transition:width .4s;}
+  .cat-toggle{font-size:13px;}
+
+  .item-header{
+    padding:10px 20px;background:var(--surface2);
+    display:flex;align-items:center;gap:8px;
+  }
+  .item-name{font-size:14px;font-weight:600;}
+  .item-sub{font-size:11px;color:var(--dim);background:#1E293B;padding:2px 8px;border-radius:99px;}
+
+  .skills-header{
+    display:grid;grid-template-columns:1fr 210px 210px;gap:12px;
+    padding:6px 14px;background:#080F1A;
+  }
+  .skills-header span{font-size:11px;color:var(--dim);}
+  .skills-header span:not(:first-child){text-align:center;}
+
+  .skill-row{
+    display:grid;grid-template-columns:1fr 210px 210px;gap:12px;
+    align-items:center;padding:10px 14px;
+    border-bottom:1px solid #1E2A3A;transition:background .1s;
+  }
+  .skill-row:hover{background:#111827;}
+  .skill-name{font-size:13px;color:#CBD5E0;line-height:1.5;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .score-group{display:flex;gap:4px;justify-content:center;}
+  .score-btn{
+    width:36px;height:36px;border-radius:8px;
+    border:2px solid var(--border);background:var(--surface3);
+    color:var(--muted);font-weight:400;font-size:13px;
+    transition:all .15s;font-family:inherit;
+  }
+  .score-btn:hover{border-color:#4A5568;color:#CBD5E0;}
+  .score-btn.active{color:#fff;font-weight:700;}
+
+  .gap-badge{
+    font-size:11px;padding:2px 8px;border-radius:99px;
+    font-weight:600;white-space:nowrap;
+  }
+
+  /* INLINE EDIT */
+  .skill-text{
+    cursor:text;border-radius:5px;padding:2px 5px;margin-left:-5px;
+    transition:background .15s;position:relative;
+  }
+  .skill-text:hover{background:#1E2A3A;}
+  .skill-text:hover::after{
+    content:'✏️';font-size:10px;margin-left:5px;opacity:0.5;
+  }
+  .skill-text.editing{display:none;}
+  .skill-edit-input{
+    background:#0F172A;border:1.5px solid var(--blue);border-radius:6px;
+    color:#F1F5F9;font-size:13px;font-family:inherit;
+    padding:3px 8px;width:100%;outline:none;
+    box-shadow:0 0 0 3px #0EA5E920;
+  }
+  .edit-hint{
+    font-size:10px;color:var(--muted);margin-top:2px;display:none;
+  }
+  .skill-name:focus-within .edit-hint{display:block;}
+
+  /* ITEM NAME EDIT */
+  .item-name-text{cursor:text;border-radius:5px;padding:2px 5px;transition:background .15s;}
+  .item-name-text:hover{background:#1E293B;}
+  .item-name-text:hover::after{content:'✏️';font-size:10px;margin-left:4px;opacity:0.5;}
+  .item-name-input{
+    background:#0F172A;border:1.5px solid var(--amber);border-radius:6px;
+    color:#F1F5F9;font-size:14px;font-weight:600;font-family:inherit;
+    padding:3px 8px;outline:none;min-width:200px;
+    box-shadow:0 0 0 3px #F59E0B20;
+  }
+
+  /* ADD/DELETE ROW */
+  .row-actions{
+    display:none;align-items:center;gap:4px;margin-left:4px;
+  }
+  .skill-row:hover .row-actions{display:flex;}
+  .btn-del{
+    width:18px;height:18px;border-radius:4px;border:1px solid #7F1D1D;
+    background:#1A0A0A;color:#EF4444;font-size:11px;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;line-height:1;
+    transition:all .15s;padding:0;flex-shrink:0;
+  }
+  .btn-del:hover{background:#EF4444;color:#fff;}
+  .add-skill-btn{
+    width:100%;padding:7px 14px;background:transparent;
+    border:1px dashed #1E2A3A;border-top:none;
+    color:var(--dim);font-size:12px;cursor:pointer;
+    text-align:left;transition:all .15s;font-family:inherit;
+  }
+  .add-skill-btn:hover{background:#0F172A;color:#94A3B8;border-color:#2D3748;}
+  .add-item-btn{
+    width:100%;padding:8px 20px;background:transparent;
+    border:1px dashed #1E2A3A;border-top:none;
+    color:var(--dim);font-size:12px;cursor:pointer;
+    text-align:left;transition:all .15s;font-family:inherit;
+  }
+  .add-item-btn:hover{background:#0F172A;color:#94A3B8;border-color:#2D3748;}
+
+
+  /* 대분류 삭제/추가 버튼 */
+  .cat-title-wrap{
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .cat-del-btn{
+    padding:2px 7px;border-radius:5px;
+    border:1px solid #7F1D1D;background:#1A0A0A;color:#EF4444;
+    font-size:11px;cursor:pointer;font-family:inherit;
+    transition:all .15s;flex-shrink:0;white-space:nowrap;
+    opacity:0;pointer-events:none;line-height:1.4;
+  }
+  .cat-header:hover .cat-del-btn{opacity:1;pointer-events:auto;}
+  .cat-del-btn:hover{background:#EF4444;color:#fff;border-color:#EF4444;}
+
+  .item-del-btn{
+    padding:2px 8px;border-radius:5px;
+    border:1px solid #7F1D1D;background:#1A0A0A;color:#EF4444;
+    font-size:11px;cursor:pointer;font-family:inherit;
+    transition:all .15s;flex-shrink:0;margin-left:8px;
+    opacity:0;pointer-events:none;
+  }
+  .item-header:hover .item-del-btn{opacity:1;pointer-events:auto;}
+  .item-del-btn:hover{background:#EF4444;color:#fff;}
+
+  .add-cat-btn{
+    width:100%;padding:12px 20px;background:transparent;
+    border:2px dashed #1E2A3A;border-radius:12px;
+    color:var(--dim);font-size:13px;cursor:pointer;
+    text-align:center;transition:all .15s;font-family:inherit;
+    margin-top:12px;
+  }
+  .add-cat-btn:hover{background:#0F172A;color:#94A3B8;border-color:#2D3748;}
+  /* SUMMARY */
+  #summary-panel{
+    background:var(--surface);border-radius:16px;
+    border:1px solid var(--border);padding:24px;margin-bottom:24px;
+  }
+  .summary-title{font-size:15px;font-weight:700;margin-bottom:20px;}
+  .summary-inner{display:flex;gap:32px;flex-wrap:wrap;align-items:flex-start;}
+  .radar-wrap{flex:0 0 auto;}
+  .radar-label{font-size:12px;color:var(--dim);margin-bottom:8px;text-align:center;}
+  .radar-legend{display:flex;gap:16px;justify-content:center;margin-top:8px;}
+  .radar-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);}
+  .radar-line{width:20px;height:3px;border-radius:2px;}
+  .stats-wrap{flex:1;min-width:220px;}
+  .stats-label{font-size:12px;color:var(--dim);margin-bottom:12px;}
+  .stat-row{margin-bottom:14px;}
+  .stat-row-top{display:flex;justify-content:space-between;margin-bottom:4px;font-size:13px;}
+  .stat-row-top .sname{color:#CBD5E0;}
+  .stat-scores{color:#94A3B8;}
+  .stat-bar-wrap{height:6px;background:var(--border);border-radius:99px;position:relative;}
+  .stat-bar-self{position:absolute;left:0;top:0;height:100%;background:#0EA5E960;border-radius:99px;}
+  .stat-bar-lead{position:absolute;left:0;top:1px;height:4px;border-radius:99px;}
+
+  .weak-box{
+    margin-top:20px;padding:14px;background:#1A0A0A;
+    border-radius:10px;border:1px solid #7F1D1D55;
+  }
+  .weak-title{font-size:13px;font-weight:600;color:#FCA5A5;margin-bottom:8px;}
+  .weak-item{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:12px;color:#FCD5C0;}
+  .weak-dot{width:6px;height:6px;border-radius:50%;background:#EF4444;flex-shrink:0;}
+
+  .empty-msg{text-align:center;padding:60px;color:var(--dim);font-size:14px;}
+
+  /* EXPORT BUTTON */
+
+  /* SAVE / LOAD BUTTONS */
+  .save-btn{
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 16px;border-radius:9px;font-size:13px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:all .18s;white-space:nowrap;
+  }
+  #save-btn{border:1px solid #8B5CF666;background:#8B5CF615;color:#A78BFA;}
+  #save-btn:hover{background:#8B5CF630;border-color:#8B5CF6;box-shadow:0 0 12px #8B5CF633;}
+  #print-btn{border:1px solid #06B6D466;background:#06B6D415;color:#67E8F9;}
+  #print-btn:hover{background:#06B6D430;border-color:#06B6D4;box-shadow:0 0 12px #06B6D433;}
+  .save-btn:active{transform:scale(0.97);}
+
+  /* PRINT STYLES */
+  @media print{
+    *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;}
+
+    /* 검은 배경만 흰색으로, 나머지 색상(점수 버튼 색, 배지 등)은 그대로 */
+    body{background:#fff!important;color:#111!important;}
+    #header{
+      background:#fff!important;
+      border-bottom:1px solid #ddd!important;
+      position:static!important;
+    }
+    .header-label{color:#0EA5E9!important;}
+    .header-title{color:#111!important;}
+    .header-sub{color:#555!important;}
+    .tab-btn{display:none!important;}
+    .add-skill-btn,.add-item-btn,.add-cat-btn,.row-actions,
+    .cat-del-btn,.item-del-btn,#toast{display:none!important;}
+    .progress-num{color:#0EA5E9!important;}
+    .progress-label,.progress-num span{color:#555!important;}
+    .progress-bar-wrap{background:#ddd!important;}
+
+    #eval-tab,#summary-tab{display:block!important;}
+
+    /* 카테고리 블록 배경 */
+    .cat-block{background:#fff!important;border-color:#ddd!important;}
+    .cat-header{background:#f5f7fa!important;}
+    .cat-title{color:#111!important;}
+    .cat-toggle{color:#555!important;}
+    .cat-progress-text{color:#555!important;}
+    .cat-bar-wrap{background:#e0e0e0!important;}
+
+    /* 아이템/스킬 */
+    .item-header{background:#eef2f7!important;}
+    .item-name{color:#1a3a8f!important;}
+    .item-sub{background:#dde4ef!important;color:#334!important;}
+    .skills-header{background:#f0f4fa!important;}
+    .skills-header span{color:#445!important;}
+    .skill-row{background:#fff!important;border-bottom-color:#e0e0e0!important;}
+    .skill-row:hover{background:#fff!important;}
+    .skill-name{color:#222!important;}
+    .skill-text{color:#222!important;}
+
+    /* 점수 버튼: 미선택은 연하게, 선택된 것은 색상 유지 */
+    .score-btn{
+      background:#f0f0f0!important;
+      border-color:#ccc!important;
+      color:#bbb!important;
+    }
+    .score-btn.active{color:#fff!important;font-weight:700!important;}
+    .score-active-1{background:#EF4444!important;border-color:#EF4444!important;}
+    .score-active-2{background:#F97316!important;border-color:#F97316!important;}
+    .score-active-3{background:#EAB308!important;border-color:#EAB308!important;}
+    .score-active-4{background:#22C55E!important;border-color:#22C55E!important;}
+    .score-active-5{background:#0EA5E9!important;border-color:#0EA5E9!important;}
+
+    /* GAP 배지 */
+    .gap-badge{opacity:1!important;}
+
+    /* 점수 기준표(legend) */
+    #legend{background:#fff!important;border-color:#ddd!important;}
+    .legend-header span{color:#333!important;}
+    .legend-body{background:#fff!important;}
+    .legend-item{background:#f5f7fa!important;}
+
+    /* 종합 분석 */
+    #summary-panel{background:#fff!important;border-color:#ddd!important;}
+    .summary-title{color:#111!important;}
+    .stat-row-top .sname{color:#222!important;}
+    .stat-scores{color:#555!important;}
+    .stat-bar-wrap{background:#e0e0e0!important;}
+    .weak-box{background:#fff5f5!important;border-color:#fca5a5!important;}
+    .weak-title{color:#991b1b!important;}
+    .weak-item{color:#7f1d1d!important;}
+    .empty-msg{color:#555!important;}
+    table td,table th{color:#222!important;}
+    .radar-label{color:#555!important;}
+    .radar-legend-item{color:#555!important;}
+
+    /* 평가자 정보 입력란 */
+    .eval-field label{color:#444!important;}
+    .eval-input{
+      background:#f5f7fa!important;
+      border-color:#bbb!important;
+      color:#111!important;
+    }
+    .eval-input::placeholder{color:#999!important;}
+  }
+
+  /* TOAST */
+  #toast{
+    position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:#1E293B;border:1px solid #334155;color:#F1F5F9;
+    padding:10px 22px;border-radius:10px;font-size:13px;font-weight:500;
+    opacity:0;transition:all .3s;pointer-events:none;z-index:9999;
+    box-shadow:0 4px 24px #00000066;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  /* EVALUATOR INFO */
+  #evaluator-bar{
+    display:flex;align-items:center;gap:12px;
+    flex-wrap:wrap;justify-content:flex-end;
+  }
+  .eval-field{display:flex;align-items:center;gap:8px;}
+  .eval-field label{font-size:11px;color:#475569;font-weight:600;white-space:nowrap;letter-spacing:.5px;}
+  .eval-input{
+    background:#0F172A;border:1px solid #1E2A3A;border-radius:7px;
+    color:#E2E8F0;font-size:13px;font-family:inherit;
+    padding:5px 11px;outline:none;transition:border .15s;
+    min-width:0;
+  }
+  .eval-input:focus{border-color:var(--blue);box-shadow:0 0 0 2px #0EA5E920;}
+  .eval-input::placeholder{color:#334155;}
+  #eval-name{width:130px;}
+  #eval-date{width:140px;cursor:pointer;}
+
+  /* Responsive */
+  @media(max-width:700px){
+    .skills-header,.skill-row{grid-template-columns:1fr;}
+    .score-group{justify-content:flex-start;}
+    #header{padding:20px 16px 0;}
+    .header-title{font-size:18px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div id="header-inner">
+
+    <!-- 1행: 타이틀(좌) + 버튼(우) -->
+    <div id="header-top">
+      <div>
+        <div class="header-label">QUALITY CERTIFICATION GROUP COMPETENCY ASSESSMENT</div>
+        <div class="header-title">품질인증그룹 담당자 역량평가 시스템</div>
+        <div class="header-sub">자가평가 + 팀장평가 → GAP 분석 → 교육 우선순위 도출</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end;">
+        <button class="save-btn" id="save-btn" onclick="saveToHtml()">💾 평가 저장</button>
+        <button class="save-btn" id="print-btn" onclick="printAll()">🖨️ 인쇄</button>
+      </div>
+    </div>
+
+    <!-- 2행: 평가자 정보 (오른쪽 정렬) -->
+    <div style="display:flex;justify-content:flex-end;padding:10px 0 6px;border-top:1px solid #1E2A3A;margin-top:14px;">
+      <div id="evaluator-bar">
+        <div class="eval-field">
+          <label>👤 평가자</label>
+          <input class="eval-input" id="eval-name" type="text" placeholder="이름 입력" oninput="saveEvalInfo()">
+        </div>
+        <div class="eval-field">
+          <label>📅 평가일</label>
+          <input class="eval-input" id="eval-date" type="date" oninput="saveEvalInfo()">
+        </div>
+        <div class="eval-field">
+          <label>🏢 부서</label>
+          <input class="eval-input" id="eval-dept" type="text" placeholder="부서명 입력" style="width:130px;" oninput="saveEvalInfo()">
+        </div>
+      </div>
+    </div>
+
+    <!-- 3행: 탭 + 진행현황 -->
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-top:14px;">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('eval')">📝 역량 평가</button>
+        <button class="tab-btn" onclick="switchTab('summary')">📊 종합 분석</button>
+      </div>
+      <div class="progress-box" style="padding-bottom:2px;">
+        <div style="display:flex;gap:20px;align-items:flex-start;">
+          <div>
+            <div class="progress-label">자가평가 입력현황</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="progress-num" style="font-size:20px;"><span id="self-count">0</span><span id="self-total">/0</span></div>
+              <div class="progress-bar-wrap" style="margin:0;width:80px;"><div class="progress-bar-fill" id="self-progress" style="width:0%;background:#0EA5E9"></div></div>
+            </div>
+          </div>
+          <div>
+            <div class="progress-label">팀장평가 입력현황</div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div class="progress-num" style="font-size:20px;"><span id="lead-count">0</span><span id="lead-total">/0</span></div>
+              <div class="progress-bar-wrap" style="margin:0;width:80px;"><div class="progress-bar-fill" id="lead-progress" style="width:0%;background:#10B981"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="main">
+  <!-- 인쇄 전용 헤더 (화면에서는 숨김) -->
+  <div id="print-header" style="display:none;">
+    <div style="display:flex;align-items:baseline;gap:12px;margin-bottom:2px;">
+      <div style="font-size:18px;font-weight:800;color:#0F172A;">인증 담당자 역량 평가 시스템</div>
+      <div style="font-size:9px;letter-spacing:2px;color:#64748B;font-weight:600;">CERTIFICATION COMPETENCY ASSESSMENT</div>
+    </div>
+    <div id="print-info" class="print-info-bar"></div>
+  </div>
+  <div id="eval-tab">
+    <!-- Legend -->
+    <div id="legend">
+      <div class="legend-header" onclick="toggleLegend()">
+        <span>📌 점수 기준표</span>
+        <small id="legend-toggle-text">접기 ▲</small>
+      </div>
+      <div class="legend-body" id="legend-body">
+        <div class="legend-item" style="border:1px solid #EF444444;">
+          <div class="legend-score" style="background:#EF4444;">1</div>
+          <div class="legend-info"><div class="lname" style="color:#EF4444;">미숙</div><div class="ldesc">개념 인지 부족</div></div>
+        </div>
+        <div class="legend-item" style="border:1px solid #F9731644;">
+          <div class="legend-score" style="background:#F97316;">2</div>
+          <div class="legend-info"><div class="lname" style="color:#F97316;">기초</div><div class="ldesc">개념 이해, 지도 필요</div></div>
+        </div>
+        <div class="legend-item" style="border:1px solid #EAB30844;">
+          <div class="legend-score" style="background:#EAB308;">3</div>
+          <div class="legend-info"><div class="lname" style="color:#EAB308;">보통</div><div class="ldesc">기본 업무 독립 수행</div></div>
+        </div>
+        <div class="legend-item" style="border:1px solid #22C55E44;">
+          <div class="legend-score" style="background:#22C55E;">4</div>
+          <div class="legend-info"><div class="lname" style="color:#22C55E;">숙련</div><div class="ldesc">복잡한 업무 처리 가능</div></div>
+        </div>
+        <div class="legend-item" style="border:1px solid #0EA5E944;">
+          <div class="legend-score" style="background:#0EA5E9;">5</div>
+          <div class="legend-info"><div class="lname" style="color:#0EA5E9;">전문가</div><div class="ldesc">타인 지도 및 문제해결</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="categories-container"></div>
+  </div>
+
+  <div id="summary-tab" style="display:none;">
+    <div id="summary-panel">
+      <div class="summary-title">📊 종합 분석 결과</div>
+      <div id="summary-content"><div class="empty-msg">먼저 '역량 평가' 탭에서 평가를 입력해 주세요.</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ▼▼▼ 저장 데이터 주입 위치 (자동 교체됨) ▼▼▼
+let SAVED_DATA = null;
+// ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+const DATA = {
+  categories:[
+    {id:"overseas",label:"해외인증",color:"#0EA5E9",accent:"#38BDF8",items:[
+      {id:"iecex_atex",name:"국제방폭 (IECEx/ATEX)",sub:"NEPSI/CCC 포함",skills:[
+        "IECEx/ATEX 인증 기준 및 규격 이해",
+        "Ex 마킹 체계 이해 (Zone, EPL, Gas Group)",
+        "방폭 구조별 기술 요건 파악 (Ex d, Ex e, Ex ia 등)",
+        "NEPSI/CCC 중국 방폭 특이사항 이해",
+        "인증서류 작성 및 기술파일 구성"
+      ]},
+      {id:"ul_fm",name:"UL/FM 인증",sub:"방폭 포함",skills:[
+        "UL 인증 절차 및 NRTL 제도 이해",
+        "FM 방폭 기준 이해 (Class/Division 체계)",
+        "NEC vs IEC 방폭 체계 비교 이해",
+        "UL 파일 구성 및 유지관리",
+        "FM 승인 절차 및 문서 작성"
+      ]},
+      {id:"nrtl",name:"NRTL 인증",sub:"전기안전",skills:[
+        "NRTL 인정기관 및 범위 이해",
+        "미국 전기안전 규격 체계 (UL, CSA, ETL)",
+        "전기안전 시험 항목 및 기준",
+        "인증 마크 사용 요건",
+        "캐나다 CSA 규격 연계 이해"
+      ]},
+      {id:"ce_fcc",name:"CE + FCC",sub:"전자파·무선·전기안전·배터리",skills:[
+        "CE 마킹 Directive 구성 이해 (LVD, EMC, RED 등)",
+        "EMC 시험 항목 이해 (방사/전도, 내성)",
+        "무선 규격 이해 (RED Directive, FCC Part 15/22/24 등)",
+        "배터리 안전 규격 (IEC 62133, UN38.3)",
+        "DoC 작성 및 기술문서 구성"
+      ]},
+      {id:"rohs",name:"CE RoHS",sub:"",skills:[
+        "RoHS 규제 물질 및 한도 기준 이해",
+        "공급망 관리 및 자재 데이터 수집",
+        "시험성적서 (ICP-MS 등) 검토",
+        "적합성 선언서 및 기술문서 작성",
+        "REACH/SVHC 연계 이해"
+      ]},
+      {id:"perf_cert",name:"성능인증",sub:"IECEx/CCCF/CPA/PAC 등",skills:[
+        "소방 성능인증 국제 규격 이해 (IECEx, CCCF)",
+        "CPA/PAC 인증 절차 및 요건",
+        "성능 시험 계획 수립 및 시험기관 선정",
+        "성능 인증 문서 작성",
+        "인증 유지 및 갱신 관리"
+      ]}
+    ]},
+    {id:"domestic",label:"국내인증",color:"#10B981",accent:"#34D399",items:[
+      {id:"kcs_bang",name:"KCs 방폭",sub:"",skills:[
+        "국내 방폭 법령 및 고시 이해 (산업안전보건법)",
+        "KCs 방폭 인증 절차 이해",
+        "IECEx와 KCs 방폭 상호인정 체계 이해",
+        "방폭 기술문서 한글 작성",
+        "인증 사후관리 및 공장심사 대응"
+      ]},
+      {id:"kc_emc",name:"KC 전자파 + 전기안전",sub:"무선·배터리 포함",skills:[
+        "KC 전자파 적합등록/인증 절차 이해",
+        "무선기기 형식등록 요건 및 절차",
+        "KC 전기안전 인증 절차 (안전확인/공급자적합성)",
+        "배터리 안전기준 이해 (KC 62133)",
+        "적합성 서류 작성 및 신청"
+      ]},
+      {id:"kfi",name:"KFI 소방 / FILK",sub:"",skills:[
+        "소방용품 형식승인 및 제품검사 절차",
+        "KFI 인증 대상 품목 및 기준 이해",
+        "FILK 성능인증 절차 이해",
+        "소방 성능 시험 기준 이해",
+        "인증 문서 작성 및 공장심사 대응"
+      ]}
+    ]},
+    {id:"class",label:"선급인증",color:"#F59E0B",accent:"#FCD34D",items:[
+      {id:"ship_type",name:"제품형식인증",sub:"",skills:[
+        "주요 선급 기관 이해 (KR, LR, DNV, ABS, BV, CCS 등)",
+        "선급 형식승인 절차 및 요건",
+        "해양환경 시험 기준 이해 (IEC 60945 등)",
+        "선급 도면 및 기술문서 작성",
+        "공장심사 및 유지관리"
+      ]},
+      {id:"cybersec",name:"사이버보안 인증",sub:"",skills:[
+        "선박 사이버보안 규정 이해 (IMO MSC-FAL 1/Circ.3)",
+        "IEC 62443 산업 사이버보안 규격 이해",
+        "사이버보안 위험평가 방법론",
+        "선급 사이버보안 인증 절차 (KR, DNV 등)",
+        "사이버보안 기술문서 작성"
+      ]}
+    ]},
+    {id:"project",label:"프로젝트 수행 역량",color:"#8B5CF6",accent:"#A78BFA",items:[
+      {id:"proj_full",name:"프로젝트 처음부터 끝까지 진행 경험",sub:"",skills:[
+        "인증 범위 및 적용 규격 분석",
+        "인증 전략 수립 (비용·일정·우선순위)",
+        "시험기관 선정 및 일정 협의",
+        "시험 전 사전검토 (pre-compliance)",
+        "문제 발생 시 대응 및 개선 조치",
+        "인증 완료 후 사후관리 체계 수립"
+      ]},
+      {id:"proj_solo",name:"혼자서 진행 가능 여부",sub:"",skills:[
+        "규격 자체 해석 및 적용 능력",
+        "시험기관·인증기관 커뮤니케이션 (영문 포함)",
+        "기술문서 독립 작성 능력",
+        "내부 부서 (설계/품질/영업) 조율 능력",
+        "인증 일정 및 비용 자체 관리 능력",
+        "인증 심사 대응 능력"
+      ]}
+    ]}
+  ]
+};
+
+const SCORE_COLORS = ["#EF4444","#F97316","#EAB308","#22C55E","#0EA5E9"];
+const scores = {};
+const catOpen = {};
+let legendOpen = true;
+const evalInfo = {name:'', date:'', dept:''};
+
+function saveEvalInfo(){
+  evalInfo.name = document.getElementById('eval-name').value;
+  evalInfo.date = document.getElementById('eval-date').value;
+  evalInfo.dept = document.getElementById('eval-dept').value;
+}
+
+function restoreEvalInfo(){
+  document.getElementById('eval-name').value = evalInfo.name||'';
+  document.getElementById('eval-date').value = evalInfo.date||'';
+  document.getElementById('eval-dept').value = evalInfo.dept||'';
+}
+
+// 오늘 날짜 기본값 설정
+(function(){
+  if(!evalInfo.date){
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('eval-date').value = today;
+    evalInfo.date = today;
+  }
+})();
+
+function key(itemId, skill, type){ return itemId+'__'+skill+'__'+type; }
+
+function totalSkills(){
+  return DATA.categories.flatMap(c=>c.items.flatMap(i=>i.skills)).length;
+}
+
+function filledBoth(){
+  return DATA.categories.flatMap(c=>c.items.flatMap(i=>
+    i.skills.filter(s=>scores[key(i.id,s,'self')]!=null&&scores[key(i.id,s,'lead')]!=null)
+  )).length;
+}
+
+function filledSelf(){
+  return DATA.categories.flatMap(c=>c.items.flatMap(i=>
+    i.skills.filter(s=>scores[key(i.id,s,'self')]!=null)
+  )).length;
+}
+
+function filledLead(){
+  return DATA.categories.flatMap(c=>c.items.flatMap(i=>
+    i.skills.filter(s=>scores[key(i.id,s,'lead')]!=null)
+  )).length;
+}
+
+function updateMainProgress(){
+  const t=totalSkills();
+  const fs=filledSelf(), fl=filledLead();
+  const selfEl=document.getElementById('self-count');
+  const selfTotalEl=document.getElementById('self-total');
+  const selfBar=document.getElementById('self-progress');
+  const leadEl=document.getElementById('lead-count');
+  const leadTotalEl=document.getElementById('lead-total');
+  const leadBar=document.getElementById('lead-progress');
+  if(selfEl) selfEl.textContent=fs;
+  if(selfTotalEl) selfTotalEl.textContent='/'+t;
+  if(selfBar) selfBar.style.width=(t?(fs/t*100):0)+'%';
+  if(leadEl) leadEl.textContent=fl;
+  if(leadTotalEl) leadTotalEl.textContent='/'+t;
+  if(leadBar) leadBar.style.width=(t?(fl/t*100):0)+'%';
+}
+
+function toggleLegend(){
+  legendOpen=!legendOpen;
+  document.getElementById('legend-body').style.display=legendOpen?'flex':'none';
+  document.getElementById('legend-toggle-text').textContent=legendOpen?'접기 ▲':'펼치기 ▼';
+}
+
+function switchTab(tab){
+  const evalTab = document.getElementById('eval-tab');
+  const summaryTab = document.getElementById('summary-tab');
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  
+  if(tab==='eval'){
+    evalTab.style.display='block';
+    summaryTab.style.display='none';
+    tabBtns[0].classList.add('active');
+    tabBtns[1].classList.remove('active');
+  } else {
+    evalTab.style.display='none';
+    summaryTab.style.display='block';
+    tabBtns[0].classList.remove('active');
+    tabBtns[1].classList.add('active');
+    renderSummary();
+  }
+}
+
+function setScore(itemId, skill, type, val){
+  const k=key(itemId,skill,type);
+  scores[k]=val;
+  updateSkillRow(itemId, skill);
+  updateCatProgress(itemId);
+  updateMainProgress();
+}
+
+function updateSkillRow(itemId, skill){
+  const rowEl = document.getElementById('skillrow-'+btoa(encodeURIComponent(itemId+'|'+skill)).replace(/=/g,''));
+  if(!rowEl) return;
+  
+  const sv=scores[key(itemId,skill,'self')];
+  const lv=scores[key(itemId,skill,'lead')];
+  
+  rowEl.querySelectorAll('.score-btn').forEach(btn=>{
+    const t=btn.dataset.type, v=parseInt(btn.dataset.val);
+    const active=(t==='self'&&sv===v)||(t==='lead'&&lv===v);
+    btn.classList.toggle('active',active);
+    [1,2,3,4,5].forEach(n=>btn.classList.remove('score-active-'+n));
+    if(active) btn.classList.add('score-active-'+v);
+    btn.style.background=active?SCORE_COLORS[v-1]:'var(--surface3)';
+    btn.style.borderColor=active?SCORE_COLORS[v-1]:'var(--border)';
+    btn.style.color=active?'#fff':'var(--muted)';
+    btn.style.fontWeight=active?'700':'400';
+  });
+  
+  const badgeEl=rowEl.querySelector('.gap-badge');
+  if(badgeEl){
+    if(sv!=null&&lv!=null){
+      const gap=sv-lv;
+      const label=gap>0?`자가과대 +${gap}`:gap<0?`자가과소 ${gap}`:'일치';
+      const bg=gap<-1?'#7F1D1D':gap>1?'#1E3A5F':'#1A2E1A';
+      const col=gap<-1?'#FCA5A5':gap>1?'#93C5FD':'#86EFAC';
+      badgeEl.textContent=label;
+      badgeEl.style.background=bg;
+      badgeEl.style.color=col;
+      badgeEl.style.display='inline-block';
+    } else {
+      badgeEl.style.display='none';
+    }
+  }
+}
+
+function updateCatProgress(itemId){
+  for(const cat of DATA.categories){
+    for(const item of cat.items){
+      if(item.id===itemId){
+        const allS=cat.items.flatMap(i=>i.skills);
+        const f=allS.filter(s=>{
+          const ii=cat.items.find(i=>i.skills.includes(s));
+          return ii&&scores[key(ii.id,s,'self')]!=null&&scores[key(ii.id,s,'lead')]!=null;
+        }).length;
+        const t=allS.length;
+        const el=document.getElementById('catprog-'+cat.id);
+        if(el){el.textContent=f+'/'+t;}
+        const bar=document.getElementById('catbar-'+cat.id);
+        if(bar){bar.style.width=(t?f/t*100:0)+'%';}
+        return;
+      }
+    }
+  }
+}
+
+function rowId(itemId, skill){
+  return 'skillrow-'+btoa(encodeURIComponent(itemId+'|'+skill)).replace(/=/g,'');
+}
+
+function makeSkillEditable(nameDiv, item, skill, cat){
+  const textSpan = nameDiv.querySelector('.skill-text');
+  textSpan.ondblclick = (e)=>{
+    e.stopPropagation();
+    startEditSkill(nameDiv, item, skill, cat);
+  };
+}
+
+function startEditSkill(nameDiv, item, oldSkill, cat){
+  const textSpan = nameDiv.querySelector('.skill-text');
+  textSpan.classList.add('editing');
+
+  const input = document.createElement('input');
+  input.type='text';
+  input.className='skill-edit-input';
+  input.value = oldSkill;
+  nameDiv.insertBefore(input, textSpan);
+
+  const hint = document.createElement('div');
+  hint.className='edit-hint';
+  hint.textContent='Enter 저장 · Esc 취소';
+  nameDiv.appendChild(hint);
+  hint.style.display='block';
+
+  input.focus();
+  input.select();
+
+  const finish = (save)=>{
+    const newVal = input.value.trim();
+    if(save && newVal && newVal !== oldSkill){
+      const idx = item.skills.indexOf(oldSkill);
+      if(idx !== -1){
+        ['self','lead'].forEach(t=>{
+          const oldK = key(item.id, oldSkill, t);
+          const newK = key(item.id, newVal, t);
+          if(scores[oldK] != null){ scores[newK]=scores[oldK]; delete scores[oldK]; }
+        });
+        item.skills[idx] = newVal;
+      }
+      renderCategories();
+    } else {
+      input.remove();
+      hint.remove();
+      textSpan.classList.remove('editing');
+    }
+  };
+
+  input.onkeydown = (e)=>{
+    if(e.key==='Enter'){ e.preventDefault(); finish(true); }
+    if(e.key==='Escape'){ finish(false); }
+  };
+  input.onblur = ()=> setTimeout(()=>finish(true), 120);
+}
+
+
+const CAT_COLORS = [
+  {color:'#0EA5E9',accent:'#38BDF8'},
+  {color:'#10B981',accent:'#34D399'},
+  {color:'#F59E0B',accent:'#FCD34D'},
+  {color:'#8B5CF6',accent:'#A78BFA'},
+  {color:'#EF4444',accent:'#F87171'},
+  {color:'#F97316',accent:'#FB923C'},
+  {color:'#06B6D4',accent:'#22D3EE'},
+  {color:'#EC4899',accent:'#F472B6'},
+];
+
+function renderCategories(){
+  const container=document.getElementById('categories-container');
+  container.innerHTML='';
+  
+  DATA.categories.forEach(cat=>{
+    if(catOpen[cat.id] === undefined) catOpen[cat.id]=true;
+    
+    const allSkills=cat.items.flatMap(i=>i.skills).length;
+    const div=document.createElement('div');
+    div.className='cat-block';
+    div.style.borderColor=cat.color+'33';
+
+    const hdr=document.createElement('div');
+    hdr.className='cat-header';
+    hdr.style.background=`linear-gradient(135deg,${cat.color}18,transparent)`;
+    hdr.innerHTML=`
+      <div class="cat-dot" style="background:${cat.color};box-shadow:0 0 8px ${cat.color};"></div>
+      <div class="cat-title-wrap">
+        <span class="cat-title">${cat.label}</span>
+        <button class="cat-del-btn" onclick="event.stopPropagation();deleteCategory('${cat.id}')">✕</button>
+      </div>
+      <span class="cat-progress-text" id="catprog-${cat.id}">0/${allSkills}</span>
+      <div class="cat-bar-wrap"><div class="cat-bar-fill" id="catbar-${cat.id}" style="background:${cat.color};width:0%"></div></div>
+      <span class="cat-toggle" id="cattog-${cat.id}">${catOpen[cat.id]?'▲':'▼'}</span>
+    `;
+    hdr.onclick=()=>toggleCat(cat.id, div);
+    div.appendChild(hdr);
+
+    const body=document.createElement('div');
+    body.id='catbody-'+cat.id;
+    body.style.display=catOpen[cat.id]?'block':'none';
+
+    cat.items.forEach(item=>{
+      const ih=document.createElement('div');
+      ih.className='item-header';
+
+      const nameSpan = document.createElement('span');
+      nameSpan.className='item-name item-name-text';
+      nameSpan.style.color=cat.accent;
+      nameSpan.textContent=item.name;
+      nameSpan.title='더블클릭하여 소분류명 수정';
+      nameSpan.ondblclick=(e)=>{
+        e.stopPropagation();
+        startEditItemName(nameSpan, item);
+      };
+      ih.appendChild(nameSpan);
+
+      if(item.sub){
+        const subSpan=document.createElement('span');
+        subSpan.className='item-sub';
+        subSpan.textContent=item.sub;
+        ih.appendChild(subSpan);
+      }
+      // 소분류 삭제 버튼
+      const itemDelBtn = document.createElement('button');
+      itemDelBtn.className = 'item-del-btn';
+      itemDelBtn.textContent = '✕ 삭제';
+      itemDelBtn.onclick = (e) => { e.stopPropagation(); deleteItem(cat, item); };
+      ih.appendChild(itemDelBtn);
+      body.appendChild(ih);
+
+      const sh=document.createElement('div');
+      sh.className='skills-header';
+      sh.innerHTML=`<span>평가 항목 <small style="color:#334155;font-size:10px;">· 더블클릭으로 수정</small></span><span>자가평가 (1–5)</span><span>팀장평가 (1–5)</span>`;
+      body.appendChild(sh);
+
+      item.skills.forEach(skill=>{
+        body.appendChild(buildSkillRow(item, skill, cat));
+      });
+
+      const addBtn=document.createElement('button');
+      addBtn.className='add-skill-btn';
+      addBtn.innerHTML='＋ 평가 항목 추가';
+      addBtn.onclick=()=>addSkill(item, cat, body, addBtn);
+      body.appendChild(addBtn);
+    });
+
+    const addItemBtn=document.createElement('button');
+    addItemBtn.className='add-item-btn';
+    addItemBtn.innerHTML='＋ 소분류 추가';
+    addItemBtn.onclick=()=>addItem(cat, body, addItemBtn);
+    body.appendChild(addItemBtn);
+
+    div.appendChild(body);
+    container.appendChild(div);
+    
+    // 카테고리별 진행률 업데이트
+    if(cat.items.length > 0) updateCatProgress(cat.items[0].id);
+  });
+  
+  // 대분류 추가 버튼
+  const addCatBtn = document.createElement('button');
+  addCatBtn.className = 'add-cat-btn';
+  addCatBtn.innerHTML = '＋ 대분류 추가';
+  addCatBtn.onclick = () => addCategory();
+  container.appendChild(addCatBtn);
+
+  updateMainProgress();
+}
+
+function buildSkillRow(item, skill, cat){
+  const row=document.createElement('div');
+  row.className='skill-row';
+  row.id=rowId(item.id, skill);
+
+  const nameDiv=document.createElement('div');
+  nameDiv.className='skill-name';
+
+  const textSpan=document.createElement('span');
+  textSpan.className='skill-text';
+  textSpan.textContent=skill;
+  textSpan.title='더블클릭하여 수정';
+
+  const badge=document.createElement('span');
+  badge.className='gap-badge';
+  badge.style.display='none';
+
+  const actions=document.createElement('span');
+  actions.className='row-actions';
+  const delBtn=document.createElement('button');
+  delBtn.className='btn-del';
+  delBtn.innerHTML='✕';
+  delBtn.title='항목 삭제';
+  delBtn.onclick=(e)=>{
+    e.stopPropagation();
+    if(confirm(`"${skill}" 항목을 삭제할까요?`)){
+      const idx=item.skills.indexOf(skill);
+      if(idx!==-1) item.skills.splice(idx,1);
+      ['self','lead'].forEach(t=>delete scores[key(item.id,skill,t)]);
+      renderCategories();
+    }
+  };
+  actions.appendChild(delBtn);
+
+  nameDiv.appendChild(textSpan);
+  nameDiv.appendChild(badge);
+  nameDiv.appendChild(actions);
+
+  makeSkillEditable(nameDiv, item, skill, cat);
+
+  const selfGrp=document.createElement('div');
+  selfGrp.className='score-group';
+  const leadGrp=document.createElement('div');
+  leadGrp.className='score-group';
+
+  [1,2,3,4,5].forEach(v=>{
+    ['self','lead'].forEach(type=>{
+      const btn=document.createElement('button');
+      btn.className='score-btn';
+      btn.textContent=v;
+      btn.dataset.type=type;
+      btn.dataset.val=v;
+      btn.onclick=()=>setScore(item.id,skill,type,v);
+      if(type==='self') selfGrp.appendChild(btn);
+      else leadGrp.appendChild(btn);
+    });
+  });
+
+  row.appendChild(nameDiv);
+  row.appendChild(selfGrp);
+  row.appendChild(leadGrp);
+
+  // 기존 점수 즉시 복원
+  const sv=scores[key(item.id,skill,'self')];
+  const lv=scores[key(item.id,skill,'lead')];
+  if(sv!=null || lv!=null){
+    row.querySelectorAll('.score-btn').forEach(btn=>{
+      const t=btn.dataset.type, v=parseInt(btn.dataset.val);
+      const active=(t==='self'&&sv===v)||(t==='lead'&&lv===v);
+      if(active){
+        btn.classList.add('active');
+        btn.classList.add('score-active-'+v);
+        btn.style.background=SCORE_COLORS[v-1];
+        btn.style.borderColor=SCORE_COLORS[v-1];
+        btn.style.color='#fff';
+        btn.style.fontWeight='700';
+      }
+    });
+    // GAP 배지 즉시 표시
+    if(sv!=null&&lv!=null){
+      const gap=sv-lv;
+      const badge=row.querySelector('.gap-badge');
+      if(badge){
+        const label=gap>0?`자가과대 +${gap}`:gap<0?`자가과소 ${gap}`:'일치';
+        const bg=gap<-1?'#7F1D1D':gap>1?'#1E3A5F':'#1A2E1A';
+        const col=gap<-1?'#FCA5A5':gap>1?'#93C5FD':'#86EFAC';
+        badge.textContent=label;
+        badge.style.background=bg;
+        badge.style.color=col;
+        badge.style.display='inline-block';
+      }
+    }
+  }
+
+  return row;
+}
+
+function startEditItemName(span, item){
+  const old=item.name;
+  span.style.display='none';
+  const input=document.createElement('input');
+  input.type='text';
+  input.className='item-name-input';
+  input.value=old;
+  span.parentNode.insertBefore(input, span);
+  input.focus(); input.select();
+  const finish=(save)=>{
+    const v=input.value.trim();
+    if(save && v){ item.name=v; }
+    input.remove();
+    span.style.display='';
+    span.textContent=item.name;
+  };
+  input.onkeydown=(e)=>{ 
+    if(e.key==='Enter'){e.preventDefault();finish(true);} 
+    if(e.key==='Escape') finish(false); 
+  };
+  input.onblur=()=>setTimeout(()=>finish(true),120);
+}
+
+
+function deleteCategory(catId){
+  if(!confirm('이 대분류를 삭제할까요? 포함된 모든 소분류와 점수가 삭제됩니다.')) return;
+  // 해당 카테고리의 모든 점수 삭제
+  const cat = DATA.categories.find(c=>c.id===catId);
+  if(cat){
+    cat.items.forEach(item=>{
+      item.skills.forEach(skill=>{
+        ['self','lead'].forEach(t=>delete scores[key(item.id,skill,t)]);
+      });
+    });
+  }
+  DATA.categories = DATA.categories.filter(c=>c.id!==catId);
+  delete catOpen[catId];
+  renderCategories();
+}
+
+function deleteItem(cat, item){
+  if(cat.items.length <= 1){
+    alert('소분류가 1개 남아 있어 삭제할 수 없습니다.\n대분류 삭제를 이용해 주세요.');
+    return;
+  }
+  if(!confirm(`"${item.name}" 소분류를 삭제할까요? 포함된 모든 점수가 삭제됩니다.`)) return;
+  item.skills.forEach(skill=>{
+    ['self','lead'].forEach(t=>delete scores[key(item.id,skill,t)]);
+  });
+  cat.items = cat.items.filter(i=>i.id!==item.id);
+  renderCategories();
+}
+
+function addCategory(){
+  const newLabel = prompt('새 대분류 이름을 입력하세요:');
+  if(!newLabel || !newLabel.trim()) return;
+  const idx = DATA.categories.length % CAT_COLORS.length;
+  const {color, accent} = CAT_COLORS[idx];
+  const newCat = {
+    id: 'cat_' + Date.now(),
+    label: newLabel.trim(),
+    color,
+    accent,
+    items: [{
+      id: 'item_' + Date.now(),
+      name: '소분류 1',
+      sub: '',
+      skills: ['평가 항목 1']
+    }]
+  };
+  DATA.categories.push(newCat);
+  renderCategories();
+}
+
+function addSkill(item, cat, body, addBtn){
+  const newSkill = prompt('새 평가 항목 이름을 입력하세요:');
+  if(!newSkill || !newSkill.trim()) return;
+  const trimmed = newSkill.trim();
+  item.skills.push(trimmed);
+  const row = buildSkillRow(item, trimmed, cat);
+  body.insertBefore(row, addBtn);
+  updateMainProgress();
+  updateCatProgress(item.id);
+}
+
+function addItem(cat, body, addItemBtn){
+  const newName = prompt('새 소분류 이름을 입력하세요:');
+  if(!newName || !newName.trim()) return;
+  const newItem = {
+    id: 'item_'+Date.now(),
+    name: newName.trim(),
+    sub: '',
+    skills: ['평가 항목 1']
+  };
+  cat.items.push(newItem);
+  renderCategories();
+}
+
+function toggleCat(catId, div){
+  catOpen[catId]=!catOpen[catId];
+  document.getElementById('catbody-'+catId).style.display=catOpen[catId]?'block':'none';
+  document.getElementById('cattog-'+catId).textContent=catOpen[catId]?'▲':'▼';
+}
+
+// RADAR
+function renderRadar(data, size){
+  if(!data.length) return '';
+  const cx=size/2, cy=size/2, r=size*0.37;
+  const n=data.length;
+  const pt=(i,val)=>{
+    const angle=Math.PI*2*i/n-Math.PI/2;
+    const rv=val/5*r;
+    return [cx+rv*Math.cos(angle), cy+rv*Math.sin(angle)];
+  };
+  let svg=`<svg width="${size}" height="${size}" style="overflow:visible">`;
+  [1,2,3,4,5].forEach(lv=>{
+    const pts=data.map((_,i)=>pt(i,lv).join(',')).join(' ');
+    svg+=`<polygon points="${pts}" fill="none" stroke="#1E2A3A" stroke-width="1"/>`;
+  });
+  data.forEach((_,i)=>{
+    const [x,y]=pt(i,5);
+    svg+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#1E2A3A" stroke-width="1"/>`;
+  });
+  const selfPts=data.map((d,i)=>pt(i,d.self||0).join(',')).join(' ');
+  svg+=`<polygon points="${selfPts}" fill="#0EA5E940" stroke="#0EA5E9" stroke-width="2"/>`;
+  const leadPts=data.map((d,i)=>pt(i,d.lead||0).join(',')).join(' ');
+  svg+=`<polygon points="${leadPts}" fill="#10B98130" stroke="#10B981" stroke-width="2" stroke-dasharray="4,3"/>`;
+  data.forEach((d,i)=>{
+    const angle=Math.PI*2*i/n-Math.PI/2;
+    const lx=cx+(r+24)*Math.cos(angle);
+    const ly=cy+(r+24)*Math.sin(angle);
+    svg+=`<text x="${lx}" y="${ly}" text-anchor="middle" dominant-baseline="middle" font-size="9" fill="#94A3B8" font-family="Noto Sans KR,sans-serif">${d.label}</text>`;
+  });
+  svg+='</svg>';
+  return svg;
+}
+
+function renderSummary(){
+  const catStats=DATA.categories.map(cat=>{
+    let st=0,lt=0,cnt=0;
+    cat.items.forEach(item=>{
+      item.skills.forEach(skill=>{
+        const s=scores[key(item.id,skill,'self')];
+        const l=scores[key(item.id,skill,'lead')];
+        if(s!=null&&l!=null){st+=s;lt+=l;cnt++;}
+      });
+    });
+    return {label:cat.label,self:cnt?+(st/cnt).toFixed(2):0,lead:cnt?+(lt/cnt).toFixed(2):0,color:cat.color,count:cnt};
+  });
+
+  const filled=catStats.filter(c=>c.count>0);
+  if(!filled.length){
+    document.getElementById('summary-content').innerHTML='<div class="empty-msg">먼저 \'역량 평가\' 탭에서 평가를 입력해 주세요.</div>';
+    return;
+  }
+
+  const weakAreas=filled.filter(c=>c.lead<3).sort((a,b)=>a.lead-b.lead);
+  const radar=renderRadar(filled,300);
+
+  let statsHtml='';
+  filled.forEach(c=>{
+    statsHtml+=`
+      <div class="stat-row">
+        <div class="stat-row-top">
+          <span class="sname">${c.label}</span>
+          <span class="stat-scores">자가 <strong style="color:#0EA5E9">${c.self}</strong> / 팀장 <strong style="color:#10B981">${c.lead}</strong></span>
+        </div>
+        <div class="stat-bar-wrap">
+          <div class="stat-bar-self" style="width:${c.self/5*100}%"></div>
+          <div class="stat-bar-lead" style="width:${c.lead/5*100}%;background:${c.color}"></div>
+        </div>
+      </div>`;
+  });
+
+  let weakHtml='';
+  if(weakAreas.length){
+    weakHtml=`<div class="weak-box">
+      <div class="weak-title">⚠️ 우선 교육 필요 분야 (대분류)</div>
+      ${weakAreas.map(w=>`<div class="weak-item"><div class="weak-dot"></div>${w.label} — 팀장평가 평균 ${w.lead}점</div>`).join('')}
+    </div>`;
+  }
+
+  const allItemStats=[];
+  DATA.categories.forEach(cat=>{
+    cat.items.forEach(item=>{
+      let st=0,lt=0,cnt=0;
+      item.skills.forEach(skill=>{
+        const s=scores[key(item.id,skill,'self')];
+        const l=scores[key(item.id,skill,'lead')];
+        if(s!=null&&l!=null){st+=s;lt+=l;cnt++;}
+      });
+      if(cnt>0){
+        const selfAvg=+(st/cnt).toFixed(2);
+        const leadAvg=+(lt/cnt).toFixed(2);
+        const totalAvg=+((st+lt)/(cnt*2)).toFixed(2);
+        allItemStats.push({
+          catLabel:cat.label,
+          catColor:cat.color,
+          itemName:item.name,
+          self:selfAvg,
+          lead:leadAvg,
+          total:totalAvg,
+          cnt
+        });
+      }
+    });
+  });
+
+  allItemStats.sort((a,b)=>a.total-b.total);
+
+  let rankHtml='';
+  if(allItemStats.length){
+    const scoreColor=(v)=>{
+      if(v<2) return '#EF4444';
+      if(v<3) return '#F97316';
+      if(v<3.5) return '#EAB308';
+      if(v<4.5) return '#22C55E';
+      return '#0EA5E9';
+    };
+    const medal=(i)=>i===0?'🥇':i===1?'🥈':i===2?'🥉':`${i+1}위`;
+
+    const rows=allItemStats.map((it,i)=>{
+      const barW=Math.round(it.total/5*100);
+      const urgency=it.total<2?'즉시 교육':it.total<3?'단기 교육':it.total<3.5?'보통':'양호';
+      const urgencyColor=it.total<2?'#EF4444':it.total<3?'#F97316':it.total<3.5?'#EAB308':'#22C55E';
+      const urgencyBg=it.total<2?'#2D0A0A':it.total<3?'#2D1200':it.total<3.5?'#2D2200':'#0A1A0A';
+      return `
+        <tr style="border-bottom:1px solid #1E2A3A;">
+          <td style="padding:10px 12px;font-size:13px;font-weight:700;color:#94A3B8;text-align:center;">${medal(i)}</td>
+          <td style="padding:10px 8px;">
+            <span style="font-size:10px;padding:2px 7px;border-radius:99px;background:${it.catColor}22;color:${it.catColor};margin-right:6px;">${it.catLabel}</span>
+            <span style="font-size:13px;color:#E2E8F0;">${it.itemName}</span>
+          </td>
+          <td style="padding:10px 8px;text-align:center;font-size:13px;font-weight:700;color:#0EA5E9;">${it.self}</td>
+          <td style="padding:10px 8px;text-align:center;font-size:13px;font-weight:700;color:#10B981;">${it.lead}</td>
+          <td style="padding:10px 12px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="flex:1;height:6px;background:#1E2A3A;border-radius:99px;overflow:hidden;">
+                <div style="width:${barW}%;height:100%;background:${scoreColor(it.total)};border-radius:99px;transition:width .4s;"></div>
+              </div>
+              <span style="font-size:13px;font-weight:800;color:${scoreColor(it.total)};min-width:28px;">${it.total}</span>
+            </div>
+          </td>
+          <td style="padding:10px 12px;text-align:center;">
+            <span style="font-size:11px;padding:3px 9px;border-radius:99px;background:${urgencyBg};color:${urgencyColor};font-weight:600;border:1px solid ${urgencyColor}44;">${urgency}</span>
+          </td>
+        </tr>`;
+    }).join('');
+
+    rankHtml=`
+      <div style="margin-top:32px;">
+        <div style="font-size:15px;font-weight:700;color:#F1F5F9;margin-bottom:4px;">🏆 교육 우선순위 — 소분류 전체 순위</div>
+        <div style="font-size:12px;color:#475569;margin-bottom:14px;">자가평가 + 팀장평가 평균 기준 · 낮은 점수 순 정렬</div>
+        <div style="border-radius:12px;border:1px solid #1E2A3A;overflow:hidden;">
+          <table style="width:100%;border-collapse:collapse;background:#0D1117;">
+            <thead>
+              <tr style="background:#0F172A;border-bottom:1px solid #1E2A3A;">
+                <th style="padding:10px 12px;font-size:11px;color:#475569;font-weight:600;text-align:center;">순위</th>
+                <th style="padding:10px 8px;font-size:11px;color:#475569;font-weight:600;text-align:left;">소분류</th>
+                <th style="padding:10px 8px;font-size:11px;color:#0EA5E9;font-weight:600;text-align:center;">자가</th>
+                <th style="padding:10px 8px;font-size:11px;color:#10B981;font-weight:600;text-align:center;">팀장</th>
+                <th style="padding:10px 12px;font-size:11px;color:#475569;font-weight:600;text-align:left;">종합평균</th>
+                <th style="padding:10px 12px;font-size:11px;color:#475569;font-weight:600;text-align:center;">교육 필요도</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('summary-content').innerHTML=`
+    <div class="summary-inner">
+      <div class="radar-wrap">
+        <div class="radar-label">역량 레이더 차트</div>
+        ${radar}
+        <div class="radar-legend">
+          <div class="radar-legend-item"><div class="radar-line" style="background:#0EA5E9"></div>자가평가</div>
+          <div class="radar-legend-item"><div class="radar-line" style="background:#10B981;border-top:2px dashed #10B981"></div>팀장평가</div>
+        </div>
+      </div>
+      <div class="stats-wrap">
+        <div class="stats-label">카테고리별 평균 점수</div>
+        ${statsHtml}
+        ${weakHtml}
+      </div>
+    </div>
+    ${rankHtml}`;
+}
+
+
+// ── SAVE / LOAD ───────────────────────────────────────────────
+function showToast(msg, color){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.borderColor=color||'#334155';
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+function saveToHtml(){
+  saveEvalInfo();
+  // 1. 현재 입력값을 HTML 속성에 저장하여 outerHTML에 반영
+  document.getElementById('eval-name').setAttribute('value', evalInfo.name || '');
+  document.getElementById('eval-date').setAttribute('value', evalInfo.date || '');
+  document.getElementById('eval-dept').setAttribute('value', evalInfo.dept || '');
+
+  // 2. 저장할 데이터 준비
+  const exportData = {scores, data:DATA, evalInfo};
+  const jsonString = JSON.stringify(exportData);
+
+  // 3. 현재 문서의 HTML 가져오기 (fetch 없이 DOM에서 직접)
+  let htmlContent = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+
+  // 4. SAVED_DATA 변수 부분을 실제 데이터로 교체
+  const regex = /let SAVED_DATA\s*=\s*[\s\S]*?;/;
+  const replacement = `let SAVED_DATA = ${jsonString};`;
+
+  if(regex.test(htmlContent)){
+    htmlContent = htmlContent.replace(regex, replacement);
+  } else {
+    // 비상용: 스크립트 태그 시작 부분에 강제 주입
+    htmlContent = htmlContent.replace('<script>', `<script>let SAVED_DATA = ${jsonString};`);
+  }
+
+  // 5. 파일 다운로드
+  const blob = new Blob([htmlContent], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dept = (evalInfo.dept||'부서미입력').replace(/[\/\\:\*\?"<>\|]/g,'');
+  const name = (evalInfo.name||'이름미입력').replace(/[\/\\:\*\?"<>\|]/g,'');
+  const eDate = evalInfo.date ? evalInfo.date.replace(/-/g,'') : new Date().toLocaleDateString('ko-KR').replace(/[\.\s]/g,'');
+
+  a.href = url;
+  a.download = `${dept}_${name}_인증역량평가결과_${eDate}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  showToast('💾 저장 완료! 파일이 생성되었습니다.', '#8B5CF6');
+}
+
+
+function restoreData(saved){
+  // 점수 복원
+  for(const k in scores) delete scores[k];
+  if(saved.scores) Object.assign(scores, saved.scores);
+
+  // 평가자 정보 복원
+  if(saved.evalInfo){
+    Object.assign(evalInfo, saved.evalInfo);
+    restoreEvalInfo();
+  }
+
+  // 항목 구조 복원
+  if(saved.data && saved.data.categories){
+    saved.data.categories.forEach((sc,ci)=>{
+      if(!DATA.categories[ci]) return;
+      DATA.categories[ci].items = sc.items;
+    });
+  }
+
+  // 화면 갱신
+  renderCategories();
+  updateMainProgress();
+}
+
+// ── PRINT ─────────────────────────────────────────────────────
+function printAll(){
+  saveEvalInfo();
+  renderSummary();
+
+  const name = evalInfo.name || '미입력';
+  const dept = evalInfo.dept ? `  /  부서: ${evalInfo.dept}` : '';
+  const date = evalInfo.date ? new Date(evalInfo.date).toLocaleDateString('ko-KR') : '미입력';
+
+  document.getElementById('print-info').innerHTML =
+    `<span><strong>평가자:</strong> ${name}${dept}</span>` +
+    `<span><strong>평가일:</strong> ${date}</span>` +
+    `<span><strong>총 입력:</strong> ${filledBoth()}/${totalSkills()} 항목</span>`;
+
+  // 인쇄 전: 두 탭 모두 표시 (CSS @media print에서도 block으로 강제하지만 JS에서도 보장)
+  const evalTab = document.getElementById('eval-tab');
+  const sumTab  = document.getElementById('summary-tab');
+  const prevEval = evalTab.style.display;
+  const prevSum  = sumTab.style.display;
+  evalTab.style.display = 'block';
+  sumTab.style.display  = 'block';
+
+  // afterprint 이벤트로 탭 상태 복원 (print dialog 닫힌 후)
+  const restore = () => {
+    evalTab.style.display = prevEval;
+    sumTab.style.display  = prevSum;
+    window.removeEventListener('afterprint', restore);
+  };
+  window.addEventListener('afterprint', restore);
+
+  window.print();
+}
+
+// ── INITIALIZATION ────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  // 1. 기본 탭 설정
+  document.getElementById('eval-tab').style.display = 'block';
+  document.getElementById('summary-tab').style.display = 'none';
+  document.querySelectorAll('.tab-btn').forEach((b,i)=> b.classList.toggle('active', i===0));
+
+  // 2. 저장된 데이터가 있으면 복원
+  if(SAVED_DATA){
+    restoreData(SAVED_DATA);
+  } else {
+    // 없으면 기본 렌더링
+    renderCategories();
+    restoreEvalInfo();
+  }
+});
+</script>
+
+<div id="toast"></div>
+</body>
+</html>
